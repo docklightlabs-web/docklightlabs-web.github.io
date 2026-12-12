@@ -1,57 +1,215 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DockLight Daily Puzzle — validation sketch</title>
+<title>DockLight Daily Puzzle — playable preview</title>
 <style>
-:root{--ink:#17211b;--green:#14532d;--lime:#84cc16;--paper:#fffdf4;--muted:#5b665e}
+:root{--ink:#17211b;--green:#14532d;--lime:#84cc16;--paper:#fffdf4;--muted:#5b665e;--line:#d8dfd2}
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--paper);color:var(--ink)}
-header{background:var(--green);color:white;padding:18px 5vw;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{background:var(--green);color:#fff;padding:18px 5vw;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brand{font-weight:700;letter-spacing:.04em}.tag{opacity:.85;font-style:italic}
-main{max-width:1080px;margin:auto;padding:42px 5vw 64px}h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.02;margin:.2em 0}
-.lede{font-size:1.3rem;line-height:1.55;max-width:760px}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;margin-top:34px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{background:white;border:1px solid #d8dfd2;border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(20,83,45,.08)}
-label{font-weight:700;display:block;margin:18px 0 8px}select,input{width:100%;padding:14px;font-size:1.05rem;border:1px solid #aeb9aa;border-radius:10px;background:white}
-button{width:100%;margin-top:22px;padding:16px;border:0;border-radius:12px;background:var(--lime);font-size:1.1rem;font-weight:800;cursor:pointer}
-.small{color:var(--muted);line-height:1.5}table{border-collapse:collapse;margin:auto;font-family:ui-monospace,monospace;font-size:clamp(1rem,3.4vw,1.45rem)}
-td{width:1.55em;height:1.55em;text-align:center}ul.words{columns:3;padding-left:20px;line-height:1.7}
-.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}@media(max-width:820px){.prices{grid-template-columns:1fr}}
-.price{font-size:2rem;font-weight:800}.badge{display:inline-block;background:#ecfccb;border-radius:999px;padding:5px 10px;font-weight:700}
-details{margin-top:34px;background:#f3f6ef;padding:18px;border-radius:14px;line-height:1.55}footer{padding:24px 5vw;background:#10251a;color:#dbe7dc}
+main{max-width:1180px;margin:auto;padding:38px 5vw 64px}h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.02;margin:.2em 0}
+.lede{font-size:1.25rem;line-height:1.55;max-width:800px}.badge{display:inline-block;background:#ecfccb;border-radius:999px;padding:5px 11px;font-weight:700}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start;margin-top:30px}@media(max-width:880px){.layout{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(20,83,45,.08);margin-bottom:22px}
+.controls{position:sticky;top:16px}@media(max-width:880px){.controls{position:static}}
+label{font-weight:700;display:block;margin:18px 0 8px}select,input[type=email]{width:100%;padding:13px;font-size:1.05rem;border:1px solid #aeb9aa;border-radius:10px;background:#fff}
+.checks{display:grid;gap:9px}.checks label{margin:0;font-weight:400;display:flex;gap:10px;align-items:center;background:#f6f8f2;padding:11px;border-radius:10px;cursor:pointer}
+.checks input{width:20px;height:20px}button{padding:12px 16px;border:0;border-radius:11px;background:var(--lime);font-weight:800;cursor:pointer;font-size:1rem}
+button.secondary{background:#e7eee1}.small{color:var(--muted);line-height:1.5}.status{font-weight:700;margin-top:12px;min-height:1.4em}
+.ws{border-collapse:collapse;margin:14px auto;font-family:ui-monospace,monospace;font-size:clamp(.95rem,3vw,1.35rem);user-select:none}
+.ws td{width:1.65em;height:1.65em;text-align:center;cursor:pointer;border-radius:5px}.ws td.sel{background:#fde68a}.ws td.found{background:#bbf7d0;font-weight:800}
+.words{columns:3;padding-left:20px;line-height:1.7}.words li.done{text-decoration:line-through;color:var(--muted)}
+.sudoku{display:grid;grid-template-columns:repeat(9,1fr);max-width:470px;margin:14px auto;border:3px solid var(--ink)}
+.sudoku input{width:100%;aspect-ratio:1;text-align:center;font-size:clamp(1rem,3.4vw,1.45rem);border:1px solid #b8c2b2;padding:0;border-radius:0}
+.sudoku input.given{background:#eef4e8;font-weight:800}.sudoku input.bad{background:#fecaca}.sudoku input.good{background:#dcfce7}
+.cross{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;margin:14px auto;gap:3px}
+.cross input{width:100%;aspect-ratio:1;text-align:center;text-transform:uppercase;font-size:1.5rem;border:2px solid var(--ink);border-radius:4px;padding:0}
+.cross input.bad{background:#fecaca}.cross input.good{background:#dcfce7}
+.crypto{font-family:ui-monospace,monospace;font-size:1.25rem;line-height:2.2;letter-spacing:.08em;word-break:break-word}
+.crypto .slot{display:inline-block;text-align:center;margin:0 2px}.crypto input{width:1.35em;text-align:center;text-transform:uppercase;font-size:1.1rem;padding:3px;border:1px solid #aeb9aa;border-radius:5px}
+.crypto .cipher{display:block;font-size:.85rem;color:var(--muted)}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}@media(max-width:880px){.prices{grid-template-columns:1fr}}
+.price{font-size:2rem;font-weight:800}.archive button{margin:4px}.solution{background:#f6f8f2;border-radius:12px;padding:14px;margin-top:12px;white-space:pre-wrap;line-height:1.55}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:1.05rem}.stats b{font-size:1.5rem;display:block}
+details{margin-top:26px;background:#f3f6ef;padding:18px;border-radius:14px;line-height:1.55}footer{padding:24px 5vw;background:#10251a;color:#dbe7dc}
+@media print{header,.controls,.prices,details,footer,button{display:none}.layout{grid-template-columns:1fr}body{background:#fff}}
 </style></head><body>
 <header><div class="brand">DOCKLIGHT LABS</div><div class="tag">Digital Grease — we remove friction.</div></header>
 <main>
-<span class="badge">Validation sketch — not live yet</span>
+<span class="badge">Playable preview</span>
 <h1>Your morning puzzle, without another app.</h1>
-<p class="lede">Pick the kind of puzzle you like, the theme, and how hard you want it. We email one clean puzzle at the time you choose — playable on your phone or printable in large type for coffee and a pencil.</p>
-<div class="grid">
-<section class="card"><h2>Build my puzzle</h2>
-<label>Puzzle type</label><select id="type"><option>Word search</option><option>Mini crossword</option><option>Sudoku</option><option>Cryptogram</option><option>Surprise me</option></select>
-<label>Theme</label><select id="theme"><option>Florida water &amp; fishing</option><option>Garden &amp; homestead</option><option>Trades &amp; tools</option><option>Old Florida</option><option>General knowledge</option></select>
-<label>Difficulty</label><select id="level"><option>Gentle — about 5 minutes</option><option>Classic — about 10 minutes</option><option>Hard — bring coffee</option></select>
+<p class="lede">One fresh edition every day — the same puzzles for everyone. Pick one kind, or pick them all. Play right here, print it large, or get it by email with your coffee.</p>
+<div class="layout">
+<section class="card controls"><h2>Today's menu</h2>
+<label>Puzzle types — pick as many as you like</label>
+<div class="checks" id="types">
+<label><input type="checkbox" value="wordsearch" checked> Word Search</label>
+<label><input type="checkbox" value="crossword" checked> Mini Crossword</label>
+<label><input type="checkbox" value="sudoku"> Sudoku</label>
+<label><input type="checkbox" value="cryptogram"> Cryptogram</label>
+</div>
+<label>Theme</label><select id="theme">
+<option value="florida">Florida water &amp; fishing</option><option value="garden">Garden &amp; homestead</option>
+<option value="trades">Trades &amp; tools</option><option value="oldflorida">Old Florida</option><option value="general">General knowledge</option></select>
+<label>Difficulty</label><select id="level"><option value="gentle">Gentle — about 5 minutes</option>
+<option value="classic" selected>Classic — about 10 minutes</option><option value="hard">Hard — bring coffee</option></select>
 <label>Delivery</label><select id="delivery"><option>Every morning</option><option>Weekdays</option><option>Weekends</option><option>Just send one sample</option></select>
 <label>Email</label><input type="email" placeholder="you@example.com" autocomplete="email">
-<button onclick="alert('Preview only: this sketch does not collect email yet.')">Email me a free sample</button>
-<p class="small">No app. No account. No ads in the puzzle. One-click unsubscribe. Large-print printable included.</p></section>
-<section class="card"><h2>Sample: Florida Water</h2><table aria-label="Sample word search"><tr><td>A</td><td>F</td><td>Q</td><td>C</td><td>O</td><td>F</td><td>F</td><td>E</td><td>E</td><td>T</td><td>I</td><td>D</td><td>E</td></tr>
-<tr><td>R</td><td>P</td><td>E</td><td>K</td><td>V</td><td>C</td><td>D</td><td>U</td><td>E</td><td>S</td><td>M</td><td>B</td><td>O</td></tr>
-<tr><td>I</td><td>Y</td><td>T</td><td>M</td><td>Z</td><td>A</td><td>O</td><td>U</td><td>S</td><td>H</td><td>D</td><td>E</td><td>N</td></tr>
-<tr><td>T</td><td>Z</td><td>F</td><td>K</td><td>D</td><td>V</td><td>E</td><td>K</td><td>A</td><td>Y</td><td>A</td><td>K</td><td>V</td></tr>
-<tr><td>H</td><td>A</td><td>G</td><td>J</td><td>M</td><td>A</td><td>N</td><td>G</td><td>R</td><td>O</td><td>V</td><td>E</td><td>E</td></tr>
-<tr><td>L</td><td>V</td><td>R</td><td>P</td><td>C</td><td>A</td><td>S</td><td>T</td><td>N</td><td>E</td><td>T</td><td>E</td><td>D</td></tr>
-<tr><td>T</td><td>O</td><td>N</td><td>P</td><td>J</td><td>H</td><td>K</td><td>O</td><td>J</td><td>Q</td><td>S</td><td>N</td><td>Q</td></tr>
-<tr><td>H</td><td>S</td><td>X</td><td>G</td><td>O</td><td>J</td><td>D</td><td>N</td><td>Y</td><td>I</td><td>E</td><td>K</td><td>H</td></tr>
-<tr><td>F</td><td>B</td><td>T</td><td>W</td><td>I</td><td>N</td><td>O</td><td>O</td><td>R</td><td>D</td><td>O</td><td>C</td><td>K</td></tr>
-<tr><td>B</td><td>X</td><td>A</td><td>F</td><td>A</td><td>O</td><td>V</td><td>N</td><td>R</td><td>O</td><td>X</td><td>C</td><td>U</td></tr>
-<tr><td>F</td><td>B</td><td>S</td><td>I</td><td>G</td><td>W</td><td>U</td><td>A</td><td>N</td><td>Q</td><td>L</td><td>M</td><td>N</td></tr>
-<tr><td>I</td><td>L</td><td>I</td><td>A</td><td>T</td><td>S</td><td>G</td><td>S</td><td>F</td><td>X</td><td>M</td><td>W</td><td>I</td></tr>
-<tr><td>W</td><td>J</td><td>L</td><td>W</td><td>N</td><td>D</td><td>G</td><td>Q</td><td>E</td><td>W</td><td>F</td><td>Q</td><td>P</td></tr></table><ul class="words"><li>SNOOK</li><li>TARPON</li><li>MANGROVE</li><li>LAGOON</li><li>CASTNET</li><li>TIDE</li><li>BAIT</li><li>DOCK</li><li>KAYAK</li><li>GARDEN</li><li>COFFEE</li><li>SUNRISE</li></ul>
-<p class="small">Words run across, down, or diagonally. Answer key included upside-down in the email and on page two of the printable.</p></section>
-</div>
-<section class="prices">
-<div class="card"><h3>Free Daily</h3><div class="price">$0</div><p>One puzzle each morning, standard print, answer next day.</p></div>
-<div class="card"><h3>Puzzle Pack</h3><div class="price">$4.99<span class="small">/mo</span></div><p>Choose type, theme and difficulty. Large-print printable, archive, answers when you want them.</p></div>
-<div class="card"><h3>Large-Print Pack</h3><div class="price">$9<span class="small">/mo</span></div><p>40 printables a month for home, caregivers, clubs and activity directors.</p></div>
+<p><button style="width:100%" onclick="alert('Preview only: email signup is not wired up yet. The puzzles on the right are fully playable.')">Email me today's puzzles</button></p>
+<p class="small">No app. No account to play. No ads in the puzzle. No timer unless you ask for one. Large-print printable included.</p>
+<div class="stats"><div><b id="streak">0</b>day streak</div><div><b id="week">0</b>days this week</div><div><b id="total">0</b>puzzles solved</div></div>
+<p class="small">Miss a day? Life happens. Your history stays, and tomorrow's puzzle is waiting — no shame screen.</p>
 </section>
-<details><summary><strong>For db: what this page is testing</strong></summary>
-<p>Success is not compliments. It is email signups from FloridaHillbilly and TikTok, sample-open rate, printable downloads, and at least 30 people choosing a paid tier or joining a founding list. If fewer than 30 raise a hand, park it. If 60 pay $4.99, that is roughly the $10/day milestone before fees.</p>
-<p>Before launch: double opt-in to prevent sending puzzles to other people's inboxes, unsubscribe/suppression handling, answer-key generation, and a quality check so every puzzle has a valid solution.</p></details>
-</main><footer>DockLight Labs · Lightweight apps. Real solutions. Yours to own.</footer></body></html>
+<section><div id="puzzles"></div>
+<section class="card archive"><h2>Archive &amp; solutions</h2><p class="small">Every day's edition stays online with its solutions. Pick a past day:</p><div id="archiveBtns"></div><div id="archiveOut"></div></section>
+</section></div>
+
+<section class="prices">
+<div class="card"><h3>Free</h3><div class="price">$0</div><p><strong>One puzzle a day.</strong> Tracked by IP address, lightly — easy to get around, and we won't fight you over it. If you love it that much, you're our kind of people.</p></div>
+<div class="card"><h3>One Category</h3><div class="price">$1<span class="small">/mo · or $10/yr</span></div><p>Your choice of <strong>one of the four puzzle categories</strong>, fresh every day, by email and on the web, with the full archive and solutions.</p></div>
+<div class="card"><h3>Everything</h3><div class="price">$2<span class="small">/mo · or $20/yr</span></div><p><strong>All four puzzles, every day.</strong> Every theme, every difficulty, large-print printables, archive, streaks.</p></div>
+</section>
+
+<section class="card" style="margin-top:26px"><h2>Built to remove friction</h2>
+<ul style="line-height:1.7">
+<li>Play starts on the first screen — no install, no account, no video ad before your first move.</li>
+<li>Same puzzle for everyone each day, so it's worth talking about at the dock or the breakfast table.</li>
+<li>Big type, big tap targets, high contrast, printable in large print. No dragging, no double-tapping.</li>
+<li>Hints that help instead of punish. Check your work whenever you like. No countdown timer.</li>
+<li>Streaks that encourage, not threaten: miss a day and we simply welcome you back.</li>
+<li>One honest price. No coins, no gems, no lives, no "free" that isn't.</li></ul></section>
+<details><summary><strong>For db: preview notes</strong></summary>
+<p>Pricing implemented as: Free = 1 puzzle/day, IP-tracked lightly; $1/mo or $10/yr = one chosen category daily; $2/mo or $20/yr = all puzzles daily. I read "$2/day" as a typo for $2/month, since $20/year sits beside it — flag me if you meant otherwise.</p>
+<p>This preview generates today's edition in the browser from a date seed, so everyone who opens it today gets the same puzzles for the same menu choices. Production version should generate once on the server each morning, store the edition + solutions in the archive, enforce the free tier by IP, and send email. Streaks here live in localStorage; production streaks need the email/account link so they survive a new phone.</p></details>
+</main><footer>DockLight Labs · Lightweight apps. Real solutions. Yours to own.</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){arr=[...arr];for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+const today=new Date();const dateKey=d=>d.toISOString().slice(0,10);
+const THEMES={
+florida:{words:["SNOOK","TARPON","MANGROVE","LAGOON","CASTNET","TIDE","BAIT","DOCK","KAYAK","SUNRISE","OYSTER","CHANNEL"],quotes:["THE TIDE WAITS FOR NO ONE BUT IT ALWAYS COMES BACK","FISH EARLY AND THE RIVER TELLS YOU ITS SECRETS","A QUIET DOCK AT DAWN IS WORTH A WEEK OF NOISE"]},
+garden:{words:["TOMATO","COMPOST","RAISED","BEDS","MULCH","SEEDS","RAIN","BARREL","HERBS","PEPPER","SQUASH","SUNFLOWER"],quotes:["A GARDEN REWARDS THE PATIENT AND TEACHES THE REST","PLANT TODAY WHAT YOU WANT TO EAT NEXT SEASON","GOOD SOIL IS JUST TIME AND CARE MADE VISIBLE"]},
+trades:{words:["WRENCH","LEVEL","HAMMER","COPPER","GASKET","TORQUE","LADDER","DRILL","SOCKET","PLIERS","MEASURE","WORKSHOP"],quotes:["MEASURE TWICE AND CUT ONCE AND SLEEP WELL","THE RIGHT TOOL MAKES THE HARD JOB ORDINARY","GOOD WORK SHOWS IN THE PARTS NOBODY SEES"]},
+oldflorida:{words:["CITRUS","CYPRESS","ORANGE","GROVE","SPRINGS","MANATEE","PALMETTO","RIVER","FERRY","DEPOT","HARBOR","LIGHTHOUSE"],quotes:["OLD FLORIDA STILL LIVES WHERE THE RIVER BENDS","EVERY SPRING IN FLORIDA TELLS AN OLD STORY","THE GROVES REMEMBER WHAT THE HIGHWAYS FORGOT"]},
+general:{words:["COFFEE","PUZZLE","MORNING","LETTER","WINDOW","GARDEN","TRAVEL","MUSIC","LIBRARY","COMPASS","JOURNEY","HARVEST"],quotes:["A SMALL PUZZLE A DAY KEEPS THE MIND AWAKE","CURIOSITY IS THE ENGINE OF EVERY GOOD MORNING","THE BEST RITUALS ARE SIMPLE ENOUGH TO KEEP"]}};
+const CROSS=[{rows:["HEART","EMBER","ABUSE","RESIN","TREND"],clues:{HEART:"It beats in your chest",EMBER:"Glowing coal",ABUSE:"Misuse",RESIN:"Pine sap product",TREND:"Direction things are heading"}},
+{rows:["SATOR","AREPO","TENET","OPERA","ROTAS"],clues:{SATOR:"Latin for sower",AREPO:"Name in an ancient word square",TENET:"A held belief",OPERA:"Sung stage works",ROTAS:"Wheels, in Latin"}}];
+function seedFor(type,date,theme,level){return [date,type,theme,level].join("|")}
+function makeWordSearch(date,theme,level){
+ const r=rng(seedFor("wordsearch",date,theme,level));const words=THEMES[theme].words.slice(0,level==="gentle"?8:level==="hard"?12:10);
+ const N=level==="gentle"?11:13;const g=Array.from({length:N},()=>Array(N).fill("."));const dirs=level==="gentle"?[[0,1],[1,0]]:[[0,1],[1,0],[1,1],[-1,1]];
+ for(const w of [...words].sort((a,b)=>b.length-a.length)){let done=false;
+  for(let t=0;t<4000&&!done;t++){const d=dirs[Math.floor(r()*dirs.length)],row=Math.floor(r()*N),col=Math.floor(r()*N);
+   const cells=[...w].map((_,i)=>[row+d[0]*i,col+d[1]*i]);
+   if(cells.every(([x,y],i)=>x>=0&&x<N&&y>=0&&y<N&&(g[x][y]==="."||g[x][y]===w[i]))){cells.forEach(([x,y],i)=>g[x][y]=w[i]);done=true}}}
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(g[i][j]===".")g[i][j]="ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(r()*26)];
+ return{grid:g,words}}
+function makeSudoku(date,theme,level){
+ const r=rng(seedFor("sudoku",date,theme,level));const base=[0,1,2,3,4,5,6,7,8];
+ const pat=(row,col)=>(row*3+Math.floor(row/3)+col)%9;
+ const rows=shuffle([0,1,2],r).flatMap(b=>shuffle([0,1,2],r).map(x=>b*3+x));
+ const cols=shuffle([0,1,2],r).flatMap(b=>shuffle([0,1,2],r).map(x=>b*3+x));
+ const nums=shuffle([1,2,3,4,5,6,7,8,9],r);
+ const sol=rows.map(row=>cols.map(col=>nums[pat(row,col)]));
+ const puz=sol.map(row=>[...row]);const target=level==="gentle"?42:level==="hard"?27:34;let clues=81;
+ function countSolutions(board,limit=2){let count=0;function ok(x,y,v){for(let i=0;i<9;i++)if(board[x][i]===v||board[i][y]===v)return false;
+   const bx=x-x%3,by=y-y%3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(board[bx+i][by+j]===v)return false;return true}
+  function bt(){if(count>=limit)return;let best=null,bestOpts=null;
+   for(let x=0;x<9;x++)for(let y=0;y<9;y++)if(!board[x][y]){const opts=[];for(let v=1;v<=9;v++)if(ok(x,y,v))opts.push(v);
+    if(!opts.length)return;if(!bestOpts||opts.length<bestOpts.length){best=[x,y];bestOpts=opts}}
+   if(!best){count++;return}const[x,y]=best;for(const v of bestOpts){board[x][y]=v;bt();board[x][y]=0;if(count>=limit)return}}
+  bt();return count}
+ for(const idx of shuffle([...Array(81).keys()],r)){if(clues<=target)break;const x=Math.floor(idx/9),y=idx%9,keep=puz[x][y];puz[x][y]=0;
+  if(countSolutions(puz.map(row=>[...row]))!==1)puz[x][y]=keep;else clues--}
+ return{puz,sol,clues}}
+function makeCross(date,theme,level){const r=rng(seedFor("crossword",date,theme,level));return CROSS[Math.floor(r()*CROSS.length)]}
+function makeCrypto(date,theme,level){const r=rng(seedFor("cryptogram",date,theme,level));
+ const quote=THEMES[theme].quotes[Math.floor(r()*THEMES[theme].quotes.length)];
+ const plain="ABCDEFGHIJKLMNOPQRSTUVWXYZ";let cipher=shuffle([...plain],r).join("");
+ if([...plain].some((c,i)=>cipher[i]===c))cipher=cipher.slice(1)+cipher[0];
+ const map={};[...plain].forEach((c,i)=>map[c]=cipher[i]);
+ return{quote,encoded:[...quote].map(c=>map[c]||c).join("")}}
+function markSolved(type){const key="docklight-puzzle-solved";let data={};try{data=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+ const d=dateKey(new Date());data[d]=data[d]||{};if(!data[d][type]){data[d][type]=1;localStorage.setItem(key,JSON.stringify(data))}updateStats()}
+function updateStats(){let data={};try{data=JSON.parse(localStorage.getItem("docklight-puzzle-solved")||"{}")}catch(e){}
+ const days=Object.keys(data).sort();let streak=0;const cur=new Date();
+ if(!data[dateKey(cur)])cur.setDate(cur.getDate()-1);
+ while(data[dateKey(cur)]){streak++;cur.setDate(cur.getDate()-1)}
+ const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-6);
+ $("#streak").textContent=streak;$("#week").textContent=days.filter(d=>d>=dateKey(weekAgo)).length;
+ $("#total").textContent=Object.values(data).reduce((n,o)=>n+Object.keys(o).length,0)}
+function render(){
+ const theme=$("#theme").value,level=$("#level").value,date=dateKey(new Date());
+ const selected=$$("#types input:checked").map(i=>i.value);const host=$("#puzzles");host.innerHTML="";
+ if(!selected.length){host.innerHTML='<section class="card"><h2>Pick at least one puzzle type</h2><p class="small">Tick a box on the left and today\'s puzzle appears here, ready to play.</p></section>';return}
+ for(const type of selected){
+  const card=document.createElement("section");card.className="card";host.appendChild(card);
+  if(type==="wordsearch"){const{grid,words}=makeWordSearch(date,theme,level);const found=new Set();let start=null;
+   card.innerHTML=`<h2>Word Search — ${date}</h2><p class="small">Tap the first letter, then the last letter of a word.</p>
+   <table class="ws">${grid.map((row,x)=>"<tr>"+row.map((ch,y)=>`<td data-x="${x}" data-y="${y}">${ch}</td>`).join("")+"</tr>").join("")}</table>
+   <ul class="words">${words.map(w=>`<li data-w="${w}">${w}</li>`).join("")}</ul><div class="status"></div>`;
+   const status=card.querySelector(".status");
+   card.querySelectorAll("td").forEach(td=>td.onclick=()=>{const x=+td.dataset.x,y=+td.dataset.y;
+    if(!start){start=[x,y];td.classList.add("sel");return}
+    const dx=Math.sign(x-start[0]),dy=Math.sign(y-start[1]),len=Math.max(Math.abs(x-start[0]),Math.abs(y-start[1]))+1;
+    let word="";const cells=[];for(let i=0;i<len;i++){const cx=start[0]+dx*i,cy=start[1]+dy*i;cells.push([cx,cy]);word+=grid[cx][cy]}
+    const rev=[...word].reverse().join("");const hit=words.find(w=>w===word||w===rev);
+    card.querySelectorAll("td.sel").forEach(e=>e.classList.remove("sel"));start=null;
+    if(hit&&!found.has(hit)){found.add(hit);cells.forEach(([cx,cy])=>card.querySelector(`td[data-x="${cx}"][data-y="${cy}"]`).classList.add("found"));
+     card.querySelector(`li[data-w="${hit}"]`).classList.add("done");
+     status.textContent=found.size===words.length?"Solved. Every word found — see you tomorrow.":`Found ${hit}. ${words.length-found.size} to go.`;
+     if(found.size===words.length)markSolved("wordsearch")}
+    else status.textContent="Not one of the listed words. Try again."})}
+  if(type==="sudoku"){const{puz,sol,clues}=makeSudoku(date,theme,level);
+   card.innerHTML=`<h2>Sudoku — ${date}</h2><p class="small">${clues} clues. One solution. No timer.</p>
+   <div class="sudoku">${puz.flatMap((row,x)=>row.map((v,y)=>`<input inputmode="numeric" maxlength="1" data-x="${x}" data-y="${y}" value="${v||""}" ${v?"readonly class=given":""}>`)).join("")}</div>
+   <button>Check my work</button> <button class="secondary">Hint</button><div class="status"></div>`;
+   const status=card.querySelector(".status"),inputs=[...card.querySelectorAll("input")];
+   card.querySelectorAll("button")[0].onclick=()=>{let wrong=0,empty=0;
+    inputs.forEach(inp=>{const x=+inp.dataset.x,y=+inp.dataset.y;inp.classList.remove("bad","good");
+     if(!inp.value){empty++;return}if(+inp.value===sol[x][y])inp.classList.add("good");else{inp.classList.add("bad");wrong++}});
+    status.textContent=!wrong&&!empty?"Solved. Clean grid — see you tomorrow.":wrong?`${wrong} square${wrong>1?"s":""} to rethink.`:`All correct so far. ${empty} squares left.`;
+    if(!wrong&&!empty)markSolved("sudoku")};
+   card.querySelectorAll("button")[1].onclick=()=>{const open=inputs.filter(i=>!i.value||+i.value!==sol[+i.dataset.x][+i.dataset.y]);
+    if(!open.length){status.textContent="Nothing left to hint.";return}const inp=open[Math.floor(Math.random()*open.length)];
+    inp.value=sol[+inp.dataset.x][+inp.dataset.y];inp.classList.add("good");status.textContent="One square filled in for you. No penalty."}}
+  if(type==="crossword"){const{rows,clues}=makeCross(date,theme,level);
+   card.innerHTML=`<h2>Mini Crossword — ${date}</h2><p class="small">Five by five. Across clues and down clues are the same five answers in this word-square edition.</p>
+   <div class="cross">${rows.flatMap((row,x)=>[...row].map((ch,y)=>`<input maxlength="1" data-x="${x}" data-y="${y}" aria-label="row ${x+1} column ${y+1}">`)).join("")}</div>
+   <ol>${rows.map((w,i)=>`<li>${clues[w]} (${w.length})</li>`).join("")}</ol>
+   <button>Check my work</button> <button class="secondary">Reveal a letter</button><div class="status"></div>`;
+   const status=card.querySelector(".status"),inputs=[...card.querySelectorAll("input")];
+   card.querySelectorAll("button")[0].onclick=()=>{let wrong=0,empty=0;
+    inputs.forEach(inp=>{const ans=rows[+inp.dataset.x][+inp.dataset.y];inp.classList.remove("bad","good");
+     if(!inp.value){empty++;return}if(inp.value.toUpperCase()===ans)inp.classList.add("good");else{inp.classList.add("bad");wrong++}});
+    status.textContent=!wrong&&!empty?"Solved. Nice and tidy — see you tomorrow.":wrong?`${wrong} letter${wrong>1?"s":""} to rethink.`:`All correct so far. ${empty} letters left.`;
+    if(!wrong&&!empty)markSolved("crossword")};
+   card.querySelectorAll("button")[1].onclick=()=>{const open=inputs.filter(i=>i.value.toUpperCase()!==rows[+i.dataset.x][+i.dataset.y]);
+    if(!open.length)return;const inp=open[Math.floor(Math.random()*open.length)];inp.value=rows[+inp.dataset.x][+inp.dataset.y];inp.classList.add("good")}}
+  if(type==="cryptogram"){const{quote,encoded}=makeCrypto(date,theme,level);
+   card.innerHTML=`<h2>Cryptogram — ${date}</h2><p class="small">Each cipher letter stands for one real letter. Type your guess under it — every matching letter fills in together.</p>
+   <div class="crypto">${[...encoded].map(ch=>/[A-Z]/.test(ch)?`<span class="slot"><input maxlength="1" data-c="${ch}"><span class="cipher">${ch}</span></span>`:ch===" "?" &nbsp; ":ch).join("")}</div>
+   <p><button>Check my work</button> <button class="secondary">Hint</button></p><div class="status"></div>`;
+   const status=card.querySelector(".status"),inputs=[...card.querySelectorAll("input")];
+   const plainFor={};[...encoded].forEach((c,i)=>{if(/[A-Z]/.test(c))plainFor[c]=quote[i]});
+   inputs.forEach(inp=>inp.oninput=()=>{const v=inp.value.toUpperCase();inputs.filter(i=>i.dataset.c===inp.dataset.c).forEach(i=>i.value=v)});
+   card.querySelectorAll("button")[0].onclick=()=>{const wrong=[...new Set(inputs.filter(i=>i.value&&i.value.toUpperCase()!==plainFor[i.dataset.c]).map(i=>i.dataset.c))];
+    const empty=[...new Set(inputs.filter(i=>!i.value).map(i=>i.dataset.c))];
+    status.textContent=!wrong.length&&!empty.length?"Solved. The message is yours — see you tomorrow.":wrong.length?`${wrong.length} letter${wrong.length>1?"s":""} to rethink.`:`All correct so far. ${empty.length} letters left.`;
+    if(!wrong.length&&!empty.length)markSolved("cryptogram")};
+   card.querySelectorAll("button")[1].onclick=()=>{const open=[...new Set(inputs.filter(i=>i.value.toUpperCase()!==plainFor[i.dataset.c]).map(i=>i.dataset.c))];
+    if(!open.length)return;const c=open[Math.floor(Math.random()*open.length)];
+    inputs.filter(i=>i.dataset.c===c).forEach(i=>i.value=plainFor[c]);status.textContent=`${c} is ${plainFor[c]}. No penalty.`}}
+ }
+}
+function archive(){
+ const host=$("#archiveBtns");host.innerHTML="";
+ for(let back=1;back<=7;back++){const d=new Date();d.setDate(d.getDate()-back);const key=dateKey(d);
+  const b=document.createElement("button");b.className="secondary";b.textContent=key;
+  b.onclick=()=>{const theme=$("#theme").value,level=$("#level").value;
+   const ws=makeWordSearch(key,theme,level),su=makeSudoku(key,theme,level),cr=makeCross(key,theme,level),cy=makeCrypto(key,theme,level);
+   $("#archiveOut").innerHTML=`<div class="solution"><strong>${key} solutions</strong>\nWord Search words: ${ws.words.join(", ")}\nMini Crossword:\n${cr.rows.join("\n")}\nSudoku solution:\n${su.sol.map(r=>r.join(" ")).join("\n")}\nCryptogram: ${cy.quote}</div>`};
+  host.appendChild(b)}}
+$$("#types input,#theme,#level").forEach(el=>el.addEventListener("change",()=>{render();archive()}));
+render();archive();updateStats();
+</script></body></html>
