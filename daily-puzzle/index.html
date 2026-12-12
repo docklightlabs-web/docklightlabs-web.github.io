@@ -14,7 +14,7 @@ label{font-weight:700;display:block;margin:18px 0 8px}select,input[type=email]{w
 .checks{display:grid;gap:9px}.checks label{margin:0;font-weight:400;display:flex;gap:10px;align-items:center;background:#f6f8f2;padding:11px;border-radius:10px;cursor:pointer}
 .checks input{width:20px;height:20px}button{padding:12px 16px;border:0;border-radius:11px;background:var(--lime);font-weight:800;cursor:pointer;font-size:1rem}
 button.secondary{background:#e7eee1}.small{color:var(--muted);line-height:1.5}.status{font-weight:700;margin-top:12px;min-height:1.4em}
-.ws{border-collapse:collapse;margin:14px auto;font-family:ui-monospace,monospace;font-size:clamp(.95rem,3vw,1.35rem);user-select:none}
+.ws{border-collapse:collapse;margin:14px auto;font-family:ui-monospace,monospace;font-size:clamp(.95rem,3vw,1.35rem);user-select:none;touch-action:none}.ws td.preview{background:#fde68a}
 .ws td{width:1.65em;height:1.65em;text-align:center;cursor:pointer;border-radius:5px}.ws td.sel{background:#fde68a}.ws td.found{background:#bbf7d0;font-weight:800}
 .words{columns:3;padding-left:20px;line-height:1.7}.words li.done{text-decoration:line-through;color:var(--muted)}
 .sudoku{display:grid;grid-template-columns:repeat(9,1fr);max-width:470px;margin:14px auto;border:3px solid var(--ink)}
@@ -148,22 +148,44 @@ function render(){
  if(!selected.length){host.innerHTML='<section class="card"><h2>Pick at least one puzzle type</h2><p class="small">Tick a box on the left and today\'s puzzle appears here, ready to play.</p></section>';return}
  for(const type of selected){
   const card=document.createElement("section");card.className="card";host.appendChild(card);
-  if(type==="wordsearch"){const{grid,words}=makeWordSearch(date,theme,level);const found=new Set();let start=null;
-   card.innerHTML=`<h2>Word Search — ${date}</h2><p class="small">Tap the first letter, then the last letter of a word.</p>
+  if(type==="wordsearch"){const{grid,words}=makeWordSearch(date,theme,level);const found=new Set();let tapStart=null,downCell=null,dragging=false;
+   card.innerHTML=`<h2>Word Search — ${date}</h2><p class="small">Drag across a word, or tap its first letter then its last letter.</p>
    <table class="ws">${grid.map((row,x)=>"<tr>"+row.map((ch,y)=>`<td data-x="${x}" data-y="${y}">${ch}</td>`).join("")+"</tr>").join("")}</table>
    <ul class="words">${words.map(w=>`<li data-w="${w}">${w}</li>`).join("")}</ul><div class="status"></div>`;
-   const status=card.querySelector(".status");
-   card.querySelectorAll("td").forEach(td=>td.onclick=()=>{const x=+td.dataset.x,y=+td.dataset.y;
-    if(!start){start=[x,y];td.classList.add("sel");return}
-    const dx=Math.sign(x-start[0]),dy=Math.sign(y-start[1]),len=Math.max(Math.abs(x-start[0]),Math.abs(y-start[1]))+1;
-    let word="";const cells=[];for(let i=0;i<len;i++){const cx=start[0]+dx*i,cy=start[1]+dy*i;cells.push([cx,cy]);word+=grid[cx][cy]}
-    const rev=[...word].reverse().join("");const hit=words.find(w=>w===word||w===rev);
-    card.querySelectorAll("td.sel").forEach(e=>e.classList.remove("sel"));start=null;
-    if(hit&&!found.has(hit)){found.add(hit);cells.forEach(([cx,cy])=>card.querySelector(`td[data-x="${cx}"][data-y="${cy}"]`).classList.add("found"));
+   const status=card.querySelector(".status");const table=card.querySelector(".ws");
+   const cellAt=(x,y)=>card.querySelector(`td[data-x="${x}"][data-y="${y}"]`);
+   function lineCells(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];
+    if(dx!==0&&dy!==0&&Math.abs(dx)!==Math.abs(dy))return null;
+    const len=Math.max(Math.abs(dx),Math.abs(dy))+1,sx=Math.sign(dx),sy=Math.sign(dy);
+    return Array.from({length:len},(_,i)=>[a[0]+sx*i,a[1]+sy*i])}
+   function preview(a,b){card.querySelectorAll("td.preview,td.sel").forEach(e=>e.classList.remove("preview","sel"));
+    const cells=lineCells(a,b);if(cells)cells.forEach(([x,y])=>cellAt(x,y).classList.add("preview"));return cells}
+   function finish(a,b){const cells=lineCells(a,b);card.querySelectorAll("td.preview,td.sel").forEach(e=>e.classList.remove("preview","sel"));
+    if(!cells||cells.length<2){status.textContent="Words run straight — across, down, or diagonal.";return}
+    const word=cells.map(([x,y])=>grid[x][y]).join("");const rev=[...word].reverse().join("");
+    const hit=words.find(w=>w===word||w===rev);
+    if(hit&&!found.has(hit)){found.add(hit);cells.forEach(([x,y])=>cellAt(x,y).classList.add("found"));
      card.querySelector(`li[data-w="${hit}"]`).classList.add("done");
      status.textContent=found.size===words.length?"Solved. Every word found — see you tomorrow.":`Found ${hit}. ${words.length-found.size} to go.`;
      if(found.size===words.length)markSolved("wordsearch")}
-    else status.textContent="Not one of the listed words. Try again."})}
+    else if(hit)status.textContent=`${hit} is already found.`;
+    else status.textContent=`"${word}" is not one of the listed words. Try again.`}
+   function eventCell(e){const el=document.elementFromPoint(e.clientX,e.clientY);
+    const td=el&&el.closest?el.closest("td[data-x]"):null;
+    return td&&table.contains(td)?[+td.dataset.x,+td.dataset.y]:null}
+   table.addEventListener("pointerdown",e=>{const c=eventCell(e);if(!c)return;e.preventDefault();
+    downCell=c;dragging=true;table.setPointerCapture(e.pointerId);
+    preview(tapStart&&!(tapStart[0]===c[0]&&tapStart[1]===c[1])?tapStart:c,c)});
+   table.addEventListener("pointermove",e=>{if(!dragging||!downCell)return;const c=eventCell(e);if(!c)return;
+    preview(tapStart&&!(tapStart[0]===downCell[0]&&tapStart[1]===downCell[1])?tapStart:downCell,c)});
+   table.addEventListener("pointerup",e=>{if(!dragging||!downCell)return;const c=eventCell(e)||downCell;dragging=false;
+    const sameAsDown=c[0]===downCell[0]&&c[1]===downCell[1];
+    if(!sameAsDown){finish(downCell,c);tapStart=null}
+    else if(tapStart&&!(tapStart[0]===c[0]&&tapStart[1]===c[1])){finish(tapStart,c);tapStart=null}
+    else if(tapStart){tapStart=null;card.querySelectorAll("td.preview,td.sel").forEach(el=>el.classList.remove("preview","sel"));status.textContent=""}
+    else{tapStart=c;preview(c,c);status.textContent="Now tap the last letter — or drag across the word."}
+    downCell=null});
+   table.addEventListener("pointercancel",()=>{dragging=false;downCell=null})}
   if(type==="sudoku"){const{puz,sol,clues}=makeSudoku(date,theme,level);
    card.innerHTML=`<h2>Sudoku — ${date}</h2><p class="small">${clues} clues. One solution. No timer.</p>
    <div class="sudoku">${puz.flatMap((row,x)=>row.map((v,y)=>`<input inputmode="numeric" maxlength="1" data-x="${x}" data-y="${y}" value="${v||""}" ${v?"readonly class=given":""}>`)).join("")}</div>
