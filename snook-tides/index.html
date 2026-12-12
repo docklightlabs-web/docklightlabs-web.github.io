@@ -23,6 +23,6 @@ function tick(){var m=Math.floor(left/60),sec=left%60;
  el.textContent=m+':'+(sec<10?'0':'')+sec;
  if(left<=60)el.parentNode.style.background='#ffb703';
  if(left>0){left--;setTimeout(tick,1000);}
- else el.parentNode.textContent='Session ended — screenshot saved? You can reconnect in about 30 minutes.';}
+ else el.parentNode.textContent='Session ended — screenshot saved? You can reconnect in about 10 minutes.';}
 tick();})();
 </script></body></html>
