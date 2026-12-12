@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DockLight Daily Puzzle — validation sketch</title>
+<style>
+:root{--ink:#17211b;--green:#14532d;--lime:#84cc16;--paper:#fffdf4;--muted:#5b665e}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--paper);color:var(--ink)}
+header{background:var(--green);color:white;padding:18px 5vw;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.04em}.tag{opacity:.85;font-style:italic}
+main{max-width:1080px;margin:auto;padding:42px 5vw 64px}h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.02;margin:.2em 0}
+.lede{font-size:1.3rem;line-height:1.55;max-width:760px}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;margin-top:34px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:white;border:1px solid #d8dfd2;border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(20,83,45,.08)}
+label{font-weight:700;display:block;margin:18px 0 8px}select,input{width:100%;padding:14px;font-size:1.05rem;border:1px solid #aeb9aa;border-radius:10px;background:white}
+button{width:100%;margin-top:22px;padding:16px;border:0;border-radius:12px;background:var(--lime);font-size:1.1rem;font-weight:800;cursor:pointer}
+.small{color:var(--muted);line-height:1.5}table{border-collapse:collapse;margin:auto;font-family:ui-monospace,monospace;font-size:clamp(1rem,3.4vw,1.45rem)}
+td{width:1.55em;height:1.55em;text-align:center}ul.words{columns:3;padding-left:20px;line-height:1.7}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}@media(max-width:820px){.prices{grid-template-columns:1fr}}
+.price{font-size:2rem;font-weight:800}.badge{display:inline-block;background:#ecfccb;border-radius:999px;padding:5px 10px;font-weight:700}
+details{margin-top:34px;background:#f3f6ef;padding:18px;border-radius:14px;line-height:1.55}footer{padding:24px 5vw;background:#10251a;color:#dbe7dc}
+</style></head><body>
+<header><div class="brand">DOCKLIGHT LABS</div><div class="tag">Digital Grease — we remove friction.</div></header>
+<main>
+<span class="badge">Validation sketch — not live yet</span>
+<h1>Your morning puzzle, without another app.</h1>
+<p class="lede">Pick the kind of puzzle you like, the theme, and how hard you want it. We email one clean puzzle at the time you choose — playable on your phone or printable in large type for coffee and a pencil.</p>
+<div class="grid">
+<section class="card"><h2>Build my puzzle</h2>
+<label>Puzzle type</label><select id="type"><option>Word search</option><option>Mini crossword</option><option>Sudoku</option><option>Cryptogram</option><option>Surprise me</option></select>
+<label>Theme</label><select id="theme"><option>Florida water &amp; fishing</option><option>Garden &amp; homestead</option><option>Trades &amp; tools</option><option>Old Florida</option><option>General knowledge</option></select>
+<label>Difficulty</label><select id="level"><option>Gentle — about 5 minutes</option><option>Classic — about 10 minutes</option><option>Hard — bring coffee</option></select>
+<label>Delivery</label><select id="delivery"><option>Every morning</option><option>Weekdays</option><option>Weekends</option><option>Just send one sample</option></select>
+<label>Email</label><input type="email" placeholder="you@example.com" autocomplete="email">
+<button onclick="alert('Preview only: this sketch does not collect email yet.')">Email me a free sample</button>
+<p class="small">No app. No account. No ads in the puzzle. One-click unsubscribe. Large-print printable included.</p></section>
+<section class="card"><h2>Sample: Florida Water</h2><table aria-label="Sample word search"><tr><td>A</td><td>F</td><td>Q</td><td>C</td><td>O</td><td>F</td><td>F</td><td>E</td><td>E</td><td>T</td><td>I</td><td>D</td><td>E</td></tr>
+<tr><td>R</td><td>P</td><td>E</td><td>K</td><td>V</td><td>C</td><td>D</td><td>U</td><td>E</td><td>S</td><td>M</td><td>B</td><td>O</td></tr>
+<tr><td>I</td><td>Y</td><td>T</td><td>M</td><td>Z</td><td>A</td><td>O</td><td>U</td><td>S</td><td>H</td><td>D</td><td>E</td><td>N</td></tr>
+<tr><td>T</td><td>Z</td><td>F</td><td>K</td><td>D</td><td>V</td><td>E</td><td>K</td><td>A</td><td>Y</td><td>A</td><td>K</td><td>V</td></tr>
+<tr><td>H</td><td>A</td><td>G</td><td>J</td><td>M</td><td>A</td><td>N</td><td>G</td><td>R</td><td>O</td><td>V</td><td>E</td><td>E</td></tr>
+<tr><td>L</td><td>V</td><td>R</td><td>P</td><td>C</td><td>A</td><td>S</td><td>T</td><td>N</td><td>E</td><td>T</td><td>E</td><td>D</td></tr>
+<tr><td>T</td><td>O</td><td>N</td><td>P</td><td>J</td><td>H</td><td>K</td><td>O</td><td>J</td><td>Q</td><td>S</td><td>N</td><td>Q</td></tr>
+<tr><td>H</td><td>S</td><td>X</td><td>G</td><td>O</td><td>J</td><td>D</td><td>N</td><td>Y</td><td>I</td><td>E</td><td>K</td><td>H</td></tr>
+<tr><td>F</td><td>B</td><td>T</td><td>W</td><td>I</td><td>N</td><td>O</td><td>O</td><td>R</td><td>D</td><td>O</td><td>C</td><td>K</td></tr>
+<tr><td>B</td><td>X</td><td>A</td><td>F</td><td>A</td><td>O</td><td>V</td><td>N</td><td>R</td><td>O</td><td>X</td><td>C</td><td>U</td></tr>
+<tr><td>F</td><td>B</td><td>S</td><td>I</td><td>G</td><td>W</td><td>U</td><td>A</td><td>N</td><td>Q</td><td>L</td><td>M</td><td>N</td></tr>
+<tr><td>I</td><td>L</td><td>I</td><td>A</td><td>T</td><td>S</td><td>G</td><td>S</td><td>F</td><td>X</td><td>M</td><td>W</td><td>I</td></tr>
+<tr><td>W</td><td>J</td><td>L</td><td>W</td><td>N</td><td>D</td><td>G</td><td>Q</td><td>E</td><td>W</td><td>F</td><td>Q</td><td>P</td></tr></table><ul class="words"><li>SNOOK</li><li>TARPON</li><li>MANGROVE</li><li>LAGOON</li><li>CASTNET</li><li>TIDE</li><li>BAIT</li><li>DOCK</li><li>KAYAK</li><li>GARDEN</li><li>COFFEE</li><li>SUNRISE</li></ul>
+<p class="small">Words run across, down, or diagonally. Answer key included upside-down in the email and on page two of the printable.</p></section>
+</div>
+<section class="prices">
+<div class="card"><h3>Free Daily</h3><div class="price">$0</div><p>One puzzle each morning, standard print, answer next day.</p></div>
+<div class="card"><h3>Puzzle Pack</h3><div class="price">$4.99<span class="small">/mo</span></div><p>Choose type, theme and difficulty. Large-print printable, archive, answers when you want them.</p></div>
+<div class="card"><h3>Large-Print Pack</h3><div class="price">$9<span class="small">/mo</span></div><p>40 printables a month for home, caregivers, clubs and activity directors.</p></div>
+</section>
+<details><summary><strong>For db: what this page is testing</strong></summary>
+<p>Success is not compliments. It is email signups from FloridaHillbilly and TikTok, sample-open rate, printable downloads, and at least 30 people choosing a paid tier or joining a founding list. If fewer than 30 raise a hand, park it. If 60 pay $4.99, that is roughly the $10/day milestone before fees.</p>
+<p>Before launch: double opt-in to prevent sending puzzles to other people's inboxes, unsubscribe/suppression handling, answer-key generation, and a quality check so every puzzle has a valid solution.</p></details>
+</main><footer>DockLight Labs · Lightweight apps. Real solutions. Yours to own.</footer></body></html>
